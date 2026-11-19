@@ -71,11 +71,11 @@ private static bool IsSortedByStartBeat(List<IrEvents.Event<TPayload>> events)
 
 ```csharp
 /// <summary>
-/// 将 KPC 事件层映射为 PE 的线事件结构。
+/// 将中间格式事件层映射为 PE 的线事件结构。
 /// </summary>
 /// <param name="target">目标 PE 判定线</param>
-/// <param name="layers">源 KPC 事件层列表</param>
-public void ConvertLineEvents(Pe.JudgeLine target, List<KpcEventLayer> layers)
+/// <param name="layers">源中间格式事件层列表</param>
+public void ConvertLineEvents(Pe.JudgeLine target, List<EventLayer> layers)
 {
     // 实现细节...
 }

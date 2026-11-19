@@ -142,13 +142,13 @@
   <data name="step_detecting" xml:space="preserve">
     <value>Detecting format</value>
   </data>
-  <data name="step_to_kpc" xml:space="preserve">
-    <value>Converting to KPC</value>
+  <data name="step_to_intermediate" xml:space="preserve">
+    <value>Converting to intermediate format</value>
   </data>
   <data name="step_running_tool" xml:space="preserve">
     <value>Running tool</value>
   </data>
-  <data name="step_from_kpc" xml:space="preserve">
+  <data name="step_from_intermediate" xml:space="preserve">
     <value>Converting back to original format</value>
   </data>
   <data name="step_saving" xml:space="preserve">
@@ -194,7 +194,7 @@
     <value>Detected format: {0}</value>
   </data>
   <data name="log_step_converting" xml:space="preserve">
-    <value>Converting to KPC...</value>
+    <value>Converting to intermediate format...</value>
   </data>
   <data name="log_chart_ready" xml:space="preserve">
     <value>Chart loaded and ready for processing.</value>
@@ -341,7 +341,7 @@
     <value>Elevate judge line off-screen during negative alpha</value>
   </data>
   <data name="convert_negative_alpha_step" xml:space="preserve">
-    <value>Negative Alpha Elevation Step (KPC Y)</value>
+    <value>Negative Alpha Elevation Step (Intermediate Y)</value>
   </data>
   <data name="convert_common_options" xml:space="preserve">
     <value>Common Options</value>

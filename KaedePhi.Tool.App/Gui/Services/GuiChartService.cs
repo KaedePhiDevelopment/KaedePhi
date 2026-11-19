@@ -21,7 +21,7 @@ public sealed class GuiChartService
     #region 当前谱面状态
 
     /// <summary>
-    /// 当前加载的 KPC 图表（内存中）
+    /// 当前加载的 Ir 图表（内存中）
     /// </summary>
     public Chart? CurrentChart { get; private set; }
 
@@ -58,13 +58,11 @@ public sealed class GuiChartService
     public Task<ChartFormatDescriptor> DetectChartFormatAsync(
         string filePath,
         CancellationToken ct = default
-    ) => DetectChartFormatAsync(filePath, ct, null);
+    ) => DetectChartFormatAsync(filePath, null, ct);
 
-    internal async Task<ChartFormatDescriptor> DetectChartFormatAsync(
-        string filePath,
-        CancellationToken ct,
-        IProgress<double?>? progress
-    )
+    internal async Task<ChartFormatDescriptor> DetectChartFormatAsync(string filePath,
+        IProgress<double?>? progress,
+        CancellationToken ct)
     {
         InputFileValidator.Validate(filePath);
         var format = await ChartImporter.DetectFormatAsync(filePath, progress, ct);
@@ -74,22 +72,20 @@ public sealed class GuiChartService
     }
 
     /// <summary>
-    /// 从文件加载图表并转换为 KPC 格式存储在内存中
+    /// 从文件加载图表并转换为 Ir 格式存储在内存中
     /// </summary>
     public Task LoadChartAsync(
         string filePath,
         bool stream,
         CancellationToken ct,
         object? importOptions = null
-    ) => LoadChartAsync(filePath, stream, ct, importOptions, null);
+    ) => LoadChartAsync(filePath, stream, importOptions, null, ct);
 
-    internal async Task LoadChartAsync(
-        string filePath,
+    internal async Task LoadChartAsync(string filePath,
         bool stream,
-        CancellationToken ct,
         object? importOptions,
-        IProgress<double?>? progress
-    )
+        IProgress<double?>? progress,
+        CancellationToken ct)
     {
         _log.Information(log_file_selected, filePath, stream);
 
@@ -116,28 +112,26 @@ public sealed class GuiChartService
             ct
         );
         _log.Information(log_step_detected, importResult.FormatId);
-        var kpcChart = importResult.Chart;
+        var chart = importResult.Chart;
 
-        CurrentChart = kpcChart;
+        CurrentChart = chart;
         SourceFormat = importResult.FormatId;
         SourceFilePath = filePath;
         HasUnclearContent =
-            importResult.FormatId == ChartFormatIds.PhigrosV3 && kpcChart.BlockAreaList.Count > 0;
+            importResult.FormatId == ChartFormatIds.PhigrosV3 && chart.BlockAreaList.Count > 0;
         progress?.Report(1.0);
     }
 
     /// <summary>
-    /// 将当前 KPC 图表导出到指定格式和路径
+    /// 将当前中间格式图表导出到指定格式和路径
     /// </summary>
-    public async Task ExportChartAsync(
-        string targetFormatId,
+    public async Task ExportChartAsync(string targetFormatId,
         string outputPath,
         bool stream,
         bool indented,
         object? exportOptions = null,
-        CancellationToken ct = default,
-        IProgress<ToolProgress>? progress = null
-    )
+        IProgress<ToolProgress>? progress = null,
+        CancellationToken ct = default)
     {
         if (CurrentChart == null)
             throw new InvalidOperationException("No chart loaded");

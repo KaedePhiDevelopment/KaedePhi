@@ -9,7 +9,7 @@ namespace KaedePhi.Core.Analyzers.Tests;
 
 public class EasingNumberAnalyzerTests
 {
-    private const string KpcEasingStub = """
+    private const string IntermediateEasingStub = """
 
         namespace KaedePhi.Core.Intermediate.Model
         {
@@ -58,7 +58,7 @@ public class EasingNumberAnalyzerTests
         """;
 
     [Fact]
-    public async Task KpcEasing_WithinRange_NoDiagnostic()
+    public async Task IntermediateEasing_WithinRange_NoDiagnostic()
     {
         const string text =
             """
@@ -71,13 +71,13 @@ public class EasingNumberAnalyzerTests
                     }
                 }
 
-                """ + KpcEasingStub;
+                """ + IntermediateEasingStub;
 
         await Verifier.VerifyAnalyzerAsync(text);
     }
 
     [Fact]
-    public async Task KpcEasing_AboveMax_ReportsDiagnostic()
+    public async Task IntermediateEasing_AboveMax_ReportsDiagnostic()
     {
         const string text =
             """
@@ -90,7 +90,7 @@ public class EasingNumberAnalyzerTests
                     }
                 }
 
-                """ + KpcEasingStub;
+                """ + IntermediateEasingStub;
 
         var expected = Verifier
             .Diagnostic()
@@ -100,7 +100,7 @@ public class EasingNumberAnalyzerTests
     }
 
     [Fact]
-    public async Task KpcEasing_BelowMin_ReportsDiagnostic()
+    public async Task IntermediateEasing_BelowMin_ReportsDiagnostic()
     {
         const string text =
             """
@@ -113,7 +113,7 @@ public class EasingNumberAnalyzerTests
                     }
                 }
 
-                """ + KpcEasingStub;
+                """ + IntermediateEasingStub;
 
         var expected = Verifier
             .Diagnostic()
@@ -202,7 +202,7 @@ public class EasingNumberAnalyzerTests
                     }
                 }
 
-                """ + KpcEasingStub;
+                """ + IntermediateEasingStub;
 
         await Verifier.VerifyAnalyzerAsync(text);
     }

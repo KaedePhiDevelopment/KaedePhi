@@ -57,7 +57,7 @@ internal sealed class ImportController : ControllerBase
             {
                 // 先检测格式，再判断是否需要用户补充导入选项
                 var format = await Task.Run(
-                    () => _chart.DetectChartFormatAsync(filePath, ct, progress),
+                    () => _chart.DetectChartFormatAsync(filePath, progress, ct),
                     ct
                 );
                 var formatId = format.FormatId;
@@ -149,7 +149,7 @@ internal sealed class ImportController : ControllerBase
     )
     {
         await Task.Run(
-            () => _chart.LoadChartAsync(filePath, useStream, ct, importOptions, progress),
+            () => _chart.LoadChartAsync(filePath, useStream, importOptions, progress, ct),
             ct
         );
         ct.ThrowIfCancellationRequested();

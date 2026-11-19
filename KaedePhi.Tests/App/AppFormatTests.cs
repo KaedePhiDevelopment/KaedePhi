@@ -128,7 +128,7 @@ public sealed class AppFormatTests
             var ct = TestContext.Current.CancellationToken;
             await File.WriteAllTextAsync(input, $"{header}\nchart", ct);
             var cli = new ChartService();
-            var chart = await cli.LoadKpcAsync(input, null, ct);
+            var chart = await cli.LoadIrAsync(input, null, ct);
             chart.Should().NotBeNull();
             chart!.Meta.Name.Should().Be("import:chart");
             await ChartService.SaveAsAsync(
@@ -152,7 +152,7 @@ public sealed class AppFormatTests
                 stream: false,
                 indented: false,
                 exportOptions: ":gui",
-                ct
+                ct: ct
             );
             (await File.ReadAllTextAsync(output, ct)).Should().Be("import:chart:gui");
             gui.Clear();

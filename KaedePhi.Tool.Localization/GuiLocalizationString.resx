@@ -150,13 +150,13 @@
     <data name="step_detecting" xml:space="preserve">
     <value>推断格式</value>
   </data>
-    <data name="step_to_kpc" xml:space="preserve">
+    <data name="step_to_intermediate" xml:space="preserve">
     <value>转换为中间格式</value>
   </data>
     <data name="step_running_tool" xml:space="preserve">
     <value>使用工具</value>
   </data>
-    <data name="step_from_kpc" xml:space="preserve">
+    <data name="step_from_intermediate" xml:space="preserve">
     <value>转换回原始格式</value>
   </data>
     <data name="step_saving" xml:space="preserve">

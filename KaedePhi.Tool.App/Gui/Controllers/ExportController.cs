@@ -135,9 +135,7 @@ internal sealed class ExportController : ControllerBase
                     useStream,
                     indented,
                     exportOptions,
-                    ct,
-                    exportProgress
-                ),
+                    exportProgress, ct),
             ct
         );
 

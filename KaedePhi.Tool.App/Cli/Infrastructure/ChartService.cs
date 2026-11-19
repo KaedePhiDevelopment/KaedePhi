@@ -26,7 +26,7 @@ public sealed class ChartService
     }
 
     /// <summary>将输入谱面统一转换为中间类型，格式不支持导入时返回 <see langword="null"/>。</summary>
-    public async Task<Chart?> LoadKpcAsync(
+    public async Task<Chart?> LoadIrAsync(
         string? input,
         string? workspace,
         CancellationToken ct = default
@@ -96,7 +96,7 @@ public sealed class ChartService
         );
     }
 
-    /// <summary>将 KPC 谱面导出为 RPE 格式并写入。</summary>
+    /// <summary>将 IR 谱面导出为 RPE 格式并写入。</summary>
     public static async Task<string> SaveAsRpeAsync(
         Chart chart,
         string outputPath,
@@ -116,7 +116,7 @@ public sealed class ChartService
         return outputPath;
     }
 
-    /// <summary>将 KPC 谱面导出为目标格式并写入，格式不支持导出时返回 <see langword="null"/>。</summary>
+    /// <summary>将中间格式谱面导出为目标格式并写入，格式不支持导出时返回 <see langword="null"/>。</summary>
     public static async Task<string?> SaveAsAsync(
         Chart chart,
         string outputPath,

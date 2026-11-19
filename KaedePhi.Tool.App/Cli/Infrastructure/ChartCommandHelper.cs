@@ -34,7 +34,7 @@ internal static class ChartCommandHelper
     )
     {
         var service = new ChartService();
-        var chart = await service.LoadKpcAsync(input, workspace, ct);
+        var chart = await service.LoadIrAsync(input, workspace, ct);
         if (chart == null)
         {
             ConsoleWriter.Error(CliLocalizationString.err_unimplemented);

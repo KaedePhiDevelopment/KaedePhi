@@ -142,13 +142,13 @@
   <data name="step_detecting" xml:space="preserve">
     <value>推斷格式</value>
   </data>
-  <data name="step_to_kpc" xml:space="preserve">
+  <data name="step_to_intermediate" xml:space="preserve">
     <value>轉換為中間格式</value>
   </data>
   <data name="step_running_tool" xml:space="preserve">
     <value>使用工具</value>
   </data>
-  <data name="step_from_kpc" xml:space="preserve">
+  <data name="step_from_intermediate" xml:space="preserve">
     <value>轉換回原始格式</value>
   </data>
   <data name="step_saving" xml:space="preserve">
@@ -194,7 +194,7 @@
     <value>已偵測到格式: {0}</value>
   </data>
   <data name="log_step_converting" xml:space="preserve">
-    <value>正在轉換為 KPC...</value>
+    <value>正在轉換為中間格式...</value>
   </data>
   <data name="log_chart_ready" xml:space="preserve">
     <value>譜面已載入，準備處理。</value>
@@ -341,7 +341,7 @@
     <value>負透明度段判定線抬高至螢幕外</value>
   </data>
   <data name="convert_negative_alpha_step" xml:space="preserve">
-    <value>負透明度抬高步長（KPC Y）</value>
+    <value>負透明度抬高步長（中間格式 Y）</value>
   </data>
   <data name="convert_common_options" xml:space="preserve">
     <value>通用選項</value>

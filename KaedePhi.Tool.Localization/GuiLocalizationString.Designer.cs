@@ -1259,9 +1259,9 @@ namespace KaedePhi.Tool.Localization {
         /// <summary>
         ///   Looks up a localized string similar to 转换回原始格式.
         /// </summary>
-        public static string step_from_kpc {
+        public static string step_from_intermediate {
             get {
-                return ResourceManager.GetString("step_from_kpc", resourceCulture);
+                return ResourceManager.GetString("step_from_intermediate", resourceCulture);
             }
         }
         
@@ -1295,9 +1295,9 @@ namespace KaedePhi.Tool.Localization {
         /// <summary>
         ///   Looks up a localized string similar to 转换为中间格式.
         /// </summary>
-        public static string step_to_kpc {
+        public static string step_to_intermediate {
             get {
-                return ResourceManager.GetString("step_to_kpc", resourceCulture);
+                return ResourceManager.GetString("step_to_intermediate", resourceCulture);
             }
         }
         

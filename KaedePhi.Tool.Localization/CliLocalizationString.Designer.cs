@@ -393,7 +393,7 @@ namespace KaedePhi.Tool.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 负透明度段每次抬高的 KPC Y 偏移量（默认：4.0）.
+        ///   Looks up a localized string similar to 负透明度段每次抬高的中间格式 Y 偏移量（默认：4.0）.
         /// </summary>
         public static string convert_opt_negative_alpha_step {
             get {

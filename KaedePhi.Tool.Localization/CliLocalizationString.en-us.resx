@@ -196,7 +196,7 @@
         <value>Enable elevating judge line off-screen during negative alpha segments</value>
     </data>
     <data name="convert_opt_negative_alpha_step" xml:space="preserve">
-        <value>KPC Y offset per elevation step for negative alpha segments (default: 4.0)</value>
+        <value>Intermediate-format Y offset per elevation step for negative alpha segments (default: 4.0)</value>
     </data>
     <data name="render_removed_notice" xml:space="preserve"><value>The render tool has been completely removed and is no longer available.</value></data>
     <data name="convert_opt_pe_trailing_padding" xml:space="preserve"><value>PhiEdit trailing beat padding</value></data>

@@ -186,7 +186,7 @@
         <value>啟用負透明度段判定線抬高至螢幕外</value>
     </data>
     <data name="convert_opt_negative_alpha_step" xml:space="preserve">
-        <value>負透明度段每次抬高的 KPC Y 偏移量（預設：4.0）</value>
+        <value>負透明度段每次抬高的歸一化 Y 偏移量（預設：4.0）</value>
     </data>
     <data name="render_removed_notice" xml:space="preserve"><value>渲染工具已被徹底移除，不再提供任何功能。</value></data>
     <data name="convert_opt_pe_trailing_padding" xml:space="preserve"><value>PhiEdit 尾部拍填充量</value></data>
