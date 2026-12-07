@@ -105,9 +105,9 @@ namespace KaedePhi.Core.Primitives
 
                     remaining -= digit;
                     if (
-                        Math.Abs(remaining) < Common.CoreConstants.FloatEpsilon
+                        Math.Abs(remaining) < CoreConstants.FloatEpsilon
                         || Math.Abs((double)numerator / denominator - fractionalPart)
-                            < Common.CoreConstants.FloatEpsilon
+                            < CoreConstants.FloatEpsilon
                     )
                         break;
 

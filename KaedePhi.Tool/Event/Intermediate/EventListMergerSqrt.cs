@@ -6,8 +6,7 @@ namespace KaedePhi.Tool.Event.Intermediate;
 /// 采用欧几里得垂直距离（Sqrt 路线）判定自适应分段切割的事件合并器。
 /// <para>
 /// 比例尺取 <b>两个子段各自 swing 的最大值</b>：
-/// <c>scale = max(|nextNum−startNum|, |endNum−nextNum|, 1e-3)</c>，
-/// 与 <see cref="EventCompressor{TPayload}.EventListCompressSqrt"/> 的 <c>TryMergeSqrt</c> 逻辑完全对齐。
+/// <c>scale = max(|nextNum−startNum|, |endNum−nextNum|, 1e-3)</c>
 /// </para>
 /// <para>
 /// 有效阈值：<c>|deviation| / (scale × sqrt(1 + dvNorm²)) &lt; tolerance%</c>。
@@ -46,7 +45,7 @@ public class EventListMergerSqrt<TPayload> : EventListMergerPlus<TPayload>
         var nextNum = ToDouble(sumAtNext);
         var endNum = ToDouble(sumAtEnd);
 
-        // 以两个子段各自 swing 的最大值为归一化尺度，与 EventCompressor.TryMergeSqrt 对齐：
+        // 以两个子段各自 swing 的最大值为归一化尺度：
         //   rangeFirst = |B − A|（segmentStart → nextBeat）
         //   rangeSecond = |C − B|（nextBeat → intervalEnd）
         //   scale = max(rangeFirst, rangeSecond, 1e-3)

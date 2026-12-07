@@ -6,8 +6,7 @@ namespace KaedePhi.Tool.Event.Intermediate;
 /// 采用归一化斜率差（Slope 路线）判定自适应分段切割的事件合并器。
 /// <para>
 /// 比例尺取 <b>两个子段各自 swing 的最大值</b>：
-/// <c>scale = max(|nextNum−startNum|, |endNum−nextNum|, 1e-3)</c>，
-/// 与 <see cref="EventCompressor{TPayload}.EventListCompressSlope"/> 的 <c>TryMergeSlope</c> 逻辑完全对齐。
+/// <c>scale = max(|nextNum−startNum|, |endNum−nextNum|, 1e-3)</c>
 /// </para>
 /// <para>
 /// 判定条件：<c>|firstSlope − secondSlope| &gt; tolerance%</c>，其中斜率以 scale 归一化。
@@ -44,7 +43,7 @@ public class EventListMergerSlope<TPayload> : EventListMergerPlus<TPayload>
         var nextNum = ToDouble(sumAtNext);
         var endNum = ToDouble(sumAtEnd);
 
-        // 以两个子段各自 swing 的最大值为归一化尺度，与 EventCompressor.TryMergeSlope 对齐：
+        // 以两个子段各自 swing 的最大值为归一化尺度
         //   rangeFirst = |B − A|（segmentStart → nextBeat）
         //   rangeSecond = |C − B|（nextBeat → intervalEnd）
         //   scale = max(rangeFirst, rangeSecond, 1e-3)

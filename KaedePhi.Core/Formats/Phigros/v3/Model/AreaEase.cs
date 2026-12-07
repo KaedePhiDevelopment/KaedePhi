@@ -249,7 +249,7 @@ namespace KaedePhi.Core.Formats.Phigros.v3.Model
                     Resources.illegal_time_infinity
                 );
 
-            if (Math.Abs(previousEventTime - eventTime) < Common.CoreConstants.FloatEpsilon)
+            if (Math.Abs(previousEventTime - eventTime) < Primitives.CoreConstants.FloatEpsilon)
                 return time < eventTime ? 0f : 1f;
 
             return (time - previousEventTime) / (eventTime - previousEventTime);
