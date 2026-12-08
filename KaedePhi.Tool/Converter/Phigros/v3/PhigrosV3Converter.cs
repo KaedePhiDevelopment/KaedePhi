@@ -1,6 +1,7 @@
 using KaedePhi.Core.Primitives;
 using KaedePhi.Tool.Common;
 using KaedePhi.Tool.Converter;
+using KaedePhi.Tool.Converter.Intermediate;
 using KaedePhi.Tool.Converter.Phigros.v3.Model;
 using KaedePhi.Tool.Converter.Phigros.v3.Utils;
 using IrMeta = KaedePhi.Core.Intermediate.Model.Meta;
@@ -97,8 +98,9 @@ public class PhigrosV3Converter
             judgeLineConverter = new PhigrosV3JudgeLineBuilder(
                 options,
                 timeMapper,
-                CalculateChartEndBeat(normalized),
-                OnWarning
+                CalculateChartEndBeat(normalized, _ct),
+                OnWarning,
+                _ct
             );
         }
         else
@@ -106,8 +108,9 @@ public class PhigrosV3Converter
             judgeLineConverter = new PhigrosV3JudgeLineBuilder(
                 options,
                 globalBpm,
-                CalculateChartEndTime(normalized),
-                OnWarning
+                CalculateChartEndTime(normalized, _ct),
+                OnWarning,
+                _ct
             );
         }
 
@@ -143,24 +146,30 @@ public class PhigrosV3Converter
         };
     }
 
-    private static float CalculateChartEndTime(Ir.Chart input)
+    private static float CalculateChartEndTime(Ir.Chart input, CancellationToken ct)
     {
-        return (float)(GetMaximumChartBeat(input) * 32d) + 1f;
+        return (float)(GetMaximumChartBeat(input, ct) * 32d) + 1f;
     }
 
-    private static Beat CalculateChartEndBeat(Ir.Chart input)
+    private static Beat CalculateChartEndBeat(Ir.Chart input, CancellationToken ct)
     {
-        return new Beat(GetMaximumChartBeat(input) + 1d / 32d);
+        return new Beat(GetMaximumChartBeat(input, ct) + 1d / 32d);
     }
 
-    private static double GetMaximumChartBeat(Ir.Chart input)
+    private static double GetMaximumChartBeat(Ir.Chart input, CancellationToken ct)
     {
         var maxBeat = 0d;
 
         foreach (var line in input.JudgeLineList)
         {
+            ct.ThrowIfCancellationRequested();
             if (line.NoteList is { Count: > 0 })
                 maxBeat = line.NoteList.Select(note => (double)note.EndBeat).Prepend(maxBeat).Max();
+
+            maxBeat = Math.Max(
+                maxBeat,
+                CurveNoteTrackExpander.GetMaximumGeneratedHoldEndBeat(line, ct)
+            );
 
             if (line.EventLayers is not { Count: > 0 })
                 continue;

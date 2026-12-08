@@ -1,6 +1,7 @@
 using KaedePhi.Core.Formats.PhiFans.Model;
 using KaedePhi.Tool.Common;
 using KaedePhi.Tool.Converter.PhiFans.Model;
+using KaedePhi.Tool.Converter.Intermediate;
 using KaedePhi.Tool.Layer.Intermediate;
 
 namespace KaedePhi.Tool.Converter.PhiFans.Utils;
@@ -48,9 +49,19 @@ internal static class JudgeLineBuilder
         return line;
     }
 
-    internal static Line ConvertFromIr(Ir.JudgeLine src, IrToPhiFansConvertOptions options)
+    internal static Line ConvertFromIr(
+        Ir.JudgeLine src,
+        IrToPhiFansConvertOptions options,
+        CancellationToken ct = default,
+        Action<string>? warn = null
+    )
     {
-        var line = new Line { NoteList = src.NoteList.ConvertAll(NoteBuilder.ConvertFromIr) };
+        var line = new Line
+        {
+            NoteList = CurveNoteTrackExpander
+                .ExpandNotes(src, warn, ct)
+                .ConvertAll(NoteBuilder.ConvertFromIr),
+        };
         var sourceLayers = src.EventLayers.ConvertAll(layer => layer.Clone());
         foreach (var sourceLayer in sourceLayers)
             sourceLayer.Sort();

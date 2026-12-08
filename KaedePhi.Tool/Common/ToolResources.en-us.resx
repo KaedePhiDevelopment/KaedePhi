@@ -11,6 +11,42 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="curve_note_easing_number_invalid" xml:space="preserve">
+    <value>Standard curve easing number is out of range: {0}.</value>
+  </data>
+  <data name="curve_note_easing_type_invalid" xml:space="preserve">
+    <value>Curve easing type is invalid: {0}.</value>
+  </data>
+  <data name="curve_note_track_density_limit" xml:space="preserve">
+    <value>IR curve note track density {0} exceeds the safety limit of {1}.</value>
+  </data>
+  <data name="curve_note_track_expansion_limit" xml:space="preserve">
+    <value>IR curve note track expansion exceeds the safety limit of {0} notes.</value>
+  </data>
+  <data name="curve_note_track_from" xml:space="preserve">
+    <value>start</value>
+  </data>
+  <data name="curve_note_track_hold_beat_invalid" xml:space="preserve">
+    <value>Hold curve note track must have a valid duration.</value>
+  </data>
+  <data name="curve_note_track_index_invalid" xml:space="preserve">
+    <value>IR curve note track {0} index is invalid: {1}.</value>
+  </data>
+  <data name="curve_note_track_null_endpoint" xml:space="preserve">
+    <value>IR curve note track {0} note is null.</value>
+  </data>
+  <data name="curve_note_track_null_item" xml:space="preserve">
+    <value>IR curve note track list contains a null item.</value>
+  </data>
+  <data name="curve_note_track_to" xml:space="preserve">
+    <value>end</value>
+  </data>
+  <data name="curve_note_track_type_invalid" xml:space="preserve">
+    <value>Curve note track type is invalid: {0}.</value>
+  </data>
+  <data name="curve_note_track_unsupported_export" xml:space="preserve">
+    <value>The target format does not support curve note tracks. They were expanded into regular notes at the configured density, which may reduce curve precision.</value>
+  </data>
   <data name="ir_chart_bpm_list_null" xml:space="preserve">
     <value>Chart BPM list cannot be null.</value>
   </data>

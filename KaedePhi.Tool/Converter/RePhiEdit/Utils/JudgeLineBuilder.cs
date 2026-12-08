@@ -1,4 +1,5 @@
 using KaedePhi.Core.Primitives;
+using KaedePhi.Tool.Converter.Intermediate;
 using KaedePhi.Tool.Converter.RePhiEdit.Model;
 
 namespace KaedePhi.Tool.Converter.RePhiEdit.Utils;
@@ -38,14 +39,29 @@ public static class JudgeLineBuilder
         };
 
     /// <summary>
-    /// 将源数据转换为目标格式的数据。
+    /// 将 IR 判定线转换为 RePhiEdit 判定线。
     /// </summary>
-    /// <param name="src">源对象</param>
-    /// <param name="options">处理配置</param>
-    /// <returns>转换或构建得到的结果。</returns>
+    /// <param name="src">IR 判定线。</param>
+    /// <param name="options">切割选项。</param>
+    /// <returns>转换后的 RePhiEdit 判定线。</returns>
     public static Rpe.JudgeLine ConvertJudgeLine(
         Ir.JudgeLine src,
         ConvertOption.CuttingOptions options
+    ) => ConvertJudgeLine(src, options, default, null);
+
+    /// <summary>
+    /// 将 IR 判定线转换为 RePhiEdit 判定线，并展开目标格式不支持的曲线音符轨道。
+    /// </summary>
+    /// <param name="src">源对象</param>
+    /// <param name="options">处理配置</param>
+    /// <param name="ct">用于响应取消请求的令牌。</param>
+    /// <param name="warn">展开曲线音符轨道时使用的告警回调。</param>
+    /// <returns>转换或构建得到的结果。</returns>
+    public static Rpe.JudgeLine ConvertJudgeLine(
+        Ir.JudgeLine src,
+        ConvertOption.CuttingOptions options,
+        CancellationToken ct,
+        Action<string>? warn
     ) =>
         new()
         {
@@ -59,7 +75,9 @@ public static class JudgeLineBuilder
             IsGif = src.IsGif,
             BpmFactor = src.BpmFactor,
             RotateWithFather = src.RotateWithFather,
-            Notes = src.NoteList.ConvertAll(NoteBuilder.ConvertNote),
+            Notes = CurveNoteTrackExpander
+                .ExpandNotes(src, warn, ct)
+                .ConvertAll(NoteBuilder.ConvertNote),
             EventLayers = src.EventLayers.ConvertAll(r =>
                 EventLayerBuilder.ConvertEventLayer(r, options)
             ),

@@ -70,7 +70,7 @@ public class PhiFansConverter
         {
             _ct.ThrowIfCancellationRequested();
             var line = normalized.JudgeLineList[index];
-            lines.Add(JudgeLineBuilder.ConvertFromIr(line, options));
+            lines.Add(JudgeLineBuilder.ConvertFromIr(line, options, _ct, LogWarning));
             ChartExportProgressContext.Report(index + 1, normalized.JudgeLineList.Count);
         }
 

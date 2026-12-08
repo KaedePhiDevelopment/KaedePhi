@@ -410,6 +410,68 @@ public class PhigrosV3JudgeLineBuilderTests
     }
 
     [Fact]
+    public void FromIr_NegativeAlphaTailIncludesGeneratedCurveHoldEnd()
+    {
+        var line = new JudgeLine
+        {
+            NoteList =
+            [
+                new Note { StartBeat = Beat(0), EndBeat = Beat(0) },
+                new Note { StartBeat = Beat(1.5), EndBeat = Beat(1.5) },
+            ],
+            CurveNoteTracks =
+            [
+                new CurveNoteTrack
+                {
+                    From = 0,
+                    To = 1,
+                    NoteType = NoteType.Hold,
+                    HoldBeat = Beat(4),
+                    Density = 1,
+                },
+            ],
+            EventLayers =
+            [
+                new EventLayer
+                {
+                    AlphaEvents =
+                    [
+                        new IrEvents.Event<int>
+                        {
+                            StartBeat = Beat(0),
+                            EndBeat = Beat(1),
+                            StartValue = -1,
+                            EndValue = -1,
+                        },
+                    ],
+                },
+            ],
+        };
+        var options = new IrToPhigrosV3ConvertOptions();
+        options.NegativeAlpha.Enabled = true;
+        options.Cutting.MisalignedXyEventPrecision = 1d;
+        options.Alpha.CutPrecision = 1d;
+
+        var converted = new global::KaedePhi.Tool.Converter.Phigros.v3.PhigrosV3Converter().FromIr(
+            CreateChart(line, new JudgeLine()),
+            options
+        );
+
+        var chartEndTime = converted.JudgeLineList[1].JudgeLineDisappearEvents.Single().EndTime;
+        chartEndTime.Should().Be(161f);
+        converted.JudgeLineList[0].NotesAbove.Should().ContainSingle(note =>
+            note.Type == KaedePhi.Core.Formats.Phigros.v3.Model.NoteType.Hold
+            && note.Time == 32
+            && note.HoldTime == 128f
+        );
+        var elevatedEndTime = converted
+            .JudgeLineList[0]
+            .JudgeLineMoveEvents.Where(e => e.Start2 > 1f || e.End2 > 1f)
+            .Max(e => e.EndTime);
+        elevatedEndTime.Should().Be(chartEndTime);
+    }
+
+    [Fact]
     public void FromIr_HoldUsesMergedMultiLayerSpeedTimeline()
     {
         var line = new JudgeLine

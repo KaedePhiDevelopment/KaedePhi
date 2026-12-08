@@ -11,6 +11,42 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="curve_note_easing_number_invalid" xml:space="preserve">
+    <value>標準曲線緩動編號超出範圍：{0}。</value>
+  </data>
+  <data name="curve_note_easing_type_invalid" xml:space="preserve">
+    <value>曲線緩動類型無效：{0}。</value>
+  </data>
+  <data name="curve_note_track_density_limit" xml:space="preserve">
+    <value>IR 曲線音符軌道密度 {0} 超過安全上限 {1}。</value>
+  </data>
+  <data name="curve_note_track_expansion_limit" xml:space="preserve">
+    <value>IR 曲線音符軌道展開數量超過安全上限 {0}。</value>
+  </data>
+  <data name="curve_note_track_from" xml:space="preserve">
+    <value>起始</value>
+  </data>
+  <data name="curve_note_track_hold_beat_invalid" xml:space="preserve">
+    <value>Hold 曲線音符缺少有效的持續拍數。</value>
+  </data>
+  <data name="curve_note_track_index_invalid" xml:space="preserve">
+    <value>IR 曲線音符軌道的{0}索引無效：{1}。</value>
+  </data>
+  <data name="curve_note_track_null_endpoint" xml:space="preserve">
+    <value>IR 曲線音符軌道的{0}音符為空。</value>
+  </data>
+  <data name="curve_note_track_null_item" xml:space="preserve">
+    <value>IR 曲線音符軌道列表包含空項。</value>
+  </data>
+  <data name="curve_note_track_to" xml:space="preserve">
+    <value>結束</value>
+  </data>
+  <data name="curve_note_track_type_invalid" xml:space="preserve">
+    <value>曲線音符軌道類型無效：{0}。</value>
+  </data>
+  <data name="curve_note_track_unsupported_export" xml:space="preserve">
+    <value>目標格式不支援曲線音符軌道，已按軌道密度展開為一般音符，曲線精度可能降低。</value>
+  </data>
   <data name="ir_chart_bpm_list_null" xml:space="preserve">
     <value>譜面 BPM 列表不能為 null。</value>
   </data>

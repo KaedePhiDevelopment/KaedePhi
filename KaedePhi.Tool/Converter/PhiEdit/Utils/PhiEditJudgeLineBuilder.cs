@@ -1,6 +1,7 @@
 using KaedePhi.Core.Primitives;
 using KaedePhi.Tool.Common;
 using KaedePhi.Tool.Converter.PhiEdit.Model;
+using KaedePhi.Tool.Converter.Intermediate;
 using KaedePhi.Tool.JudgeLine;
 using KaedePhi.Tool.JudgeLine.Intermediate;
 using KaedePhi.Tool.Layer.Intermediate;
@@ -18,17 +19,35 @@ public class PhiEditJudgeLineBuilder
     private readonly LineEventBuilder _eventBuilder;
     private readonly LayerProcessor _layerProcessor = new();
     private readonly Action<string>? _warnLogger;
+    private readonly CancellationToken _ct;
 
     /// <summary>
     /// 初始化 PhiEdit 判定线构建器。
     /// </summary>
     /// <param name="options">处理配置</param>
     /// <param name="warnLogger">警告日志回调。</param>
-    public PhiEditJudgeLineBuilder(IrToPhiEditConvertOptions options, Action<string>? warnLogger)
+    public PhiEditJudgeLineBuilder(
+        IrToPhiEditConvertOptions options,
+        Action<string>? warnLogger
+    )
+        : this(options, warnLogger, default) { }
+
+    /// <summary>
+    /// 初始化 PhiEdit 判定线构建器。
+    /// </summary>
+    /// <param name="options">处理配置</param>
+    /// <param name="warnLogger">警告日志回调。</param>
+    /// <param name="ct">用于响应取消请求的令牌。</param>
+    public PhiEditJudgeLineBuilder(
+        IrToPhiEditConvertOptions options,
+        Action<string>? warnLogger,
+        CancellationToken ct
+    )
     {
         _options = options;
         _eventBuilder = new LineEventBuilder(options, warnLogger);
         _warnLogger = warnLogger;
+        _ct = ct;
     }
 
     /// <summary>
@@ -56,7 +75,9 @@ public class PhiEditJudgeLineBuilder
         var trueSrc = src;
         var pe = new Pe.JudgeLine
         {
-            NoteList = trueSrc.NoteList.ConvertAll(n => NoteBuilder.ConvertNote(n, _warnLogger)),
+            NoteList = CurveNoteTrackExpander
+                .ExpandNotes(trueSrc, _warnLogger, _ct)
+                .ConvertAll(n => NoteBuilder.ConvertNote(n, _warnLogger)),
         };
 
         if (trueSrc.Father != -1)

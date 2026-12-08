@@ -60,7 +60,7 @@ public class PhiEditConverter
 
         WarnIfUnsupportedMeta(normalized.Meta);
 
-        var judgeLineConverter = new Utils.PhiEditJudgeLineBuilder(options, OnWarning);
+        var judgeLineConverter = new Utils.PhiEditJudgeLineBuilder(options, OnWarning, _ct);
         var judgeLines = new List<Pe.JudgeLine>(normalized.JudgeLineList.Count);
         for (var index = 0; index < normalized.JudgeLineList.Count; index++)
         {

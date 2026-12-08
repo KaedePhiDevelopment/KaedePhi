@@ -103,45 +103,10 @@ public static class JudgeLineBuilder
         var eventLayer = EventBuilder.ConvertEvents(allEvents);
         irLine.EventLayers.Add(eventLayer);
 
-        // 转换普通音符
-        var notes = src.Notes.ConvertAll(NoteBuilder.ConvertNote);
-
-        // 展开 CurveNoteTrack（链式音符）
-        if (src.CurveNoteTracks.Count > 0)
-        {
-            warn?.Invoke("PhiChain 的 CurveNoteTrack 将被展开为普通音符，曲线精度可能有损");
-            var expandedNotes = ExpandCurveNoteTracks(src, ct);
-            notes.AddRange(expandedNotes);
-        }
-
-        irLine.NoteList = notes;
+        irLine.NoteList = src.Notes.ConvertAll(NoteBuilder.ConvertNote);
+        irLine.CurveNoteTracks = src.CurveNoteTracks.ConvertAll(NoteBuilder.ConvertCurveNoteTrack);
 
         return irLine;
-    }
-
-    /// <summary>
-    /// 展开所有 CurveNoteTrack 为普通音符。
-    /// </summary>
-    /// <param name="src">PhiChain 序列化线</param>
-    /// <param name="ct">用于响应取消请求的令牌。</param>
-    /// <returns>展开后的音符列表</returns>
-    private static List<Ir.Note> ExpandCurveNoteTracks(SerializedLine src, CancellationToken ct)
-    {
-        var notes = new List<Ir.Note>();
-
-        foreach (
-            var expanded in from track in src.CurveNoteTracks
-            where
-                track.From >= 0
-                && track.From < src.Notes.Count
-                && track.To >= 0
-                && track.To < src.Notes.Count
-            let fromNote = src.Notes[track.From]
-            let toNote = src.Notes[track.To]
-            select NoteBuilder.ExpandCurveNoteTrack(track, fromNote, toNote, ct)
-        )
-            notes.AddRange(expanded);
-        return notes;
     }
 
     /// <summary>
@@ -324,6 +289,7 @@ public static class JudgeLineBuilder
         {
             Name = src.Name,
             Notes = src.NoteList.ConvertAll(NoteBuilder.ConvertNote),
+            CurveNoteTracks = src.CurveNoteTracks.ConvertAll(NoteBuilder.ConvertCurveNoteTrack),
         };
 
         // 使用 LayerProcessor 合并多个事件层（PhiChain 不支持多层级）

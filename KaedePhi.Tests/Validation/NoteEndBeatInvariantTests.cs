@@ -418,7 +418,7 @@ public class NoteEndBeatInvariantTests
     }
 
     [Fact]
-    public void PhiChainConverter_ToIrKeepsValidCurveHoldEndBeat()
+    public void PhiChainConverter_ToIrPreservesValidCurveHoldTrack()
     {
         var line = new Pc.SerializedLine
         {
@@ -439,9 +439,15 @@ public class NoteEndBeatInvariantTests
 
         var converted = new PhiChainConverter().ToIr(source, new PhiChainToIrConvertOptions());
 
-        converted.JudgeLineList[0].NoteList.Should().HaveCount(3);
-        converted.JudgeLineList[0].NoteList[2].Type.Should().Be(NoteType.Hold);
-        ((double)converted.JudgeLineList[0].NoteList[2].EndBeat).Should().Be(2.5);
+        var convertedLine = converted.JudgeLineList.Should().ContainSingle().Subject;
+
+        convertedLine.NoteList.Should().HaveCount(2);
+        var track = convertedLine.CurveNoteTracks.Should().ContainSingle().Subject;
+        track.From.Should().Be(0);
+        track.To.Should().Be(1);
+        track.NoteType.Should().Be(NoteType.Hold);
+        track.HoldBeat.Should().Be(Beat(2));
+        track.Density.Should().Be(2);
     }
 
     [Fact]

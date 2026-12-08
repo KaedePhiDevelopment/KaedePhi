@@ -48,6 +48,11 @@ namespace KaedePhi.Core.Intermediate.Model
         public List<Note> NoteList { get; set; } = new();
 
         /// <summary>
+        /// 曲线音符轨道列表。
+        /// </summary>
+        public List<CurveNoteTrack> CurveNoteTracks { get; set; } = new();
+
+        /// <summary>
         /// 特殊事件层（故事板）
         /// </summary>
         public Events.ExtendLayer ExtendedLayer { get; set; } = new();
@@ -189,6 +194,7 @@ namespace KaedePhi.Core.Intermediate.Model
                 AttachUi = AttachUi,
                 EventLayers = new List<Events.EventLayer>(),
                 NoteList = new List<Note>(),
+                CurveNoteTracks = new List<CurveNoteTrack>(),
                 ExtendedLayer = ExtendedLayer.Clone(),
                 PositionControls = new List<Controls.XControl>(),
                 AlphaControls = new List<Controls.AlphaControl>(),
@@ -208,13 +214,34 @@ namespace KaedePhi.Core.Intermediate.Model
                 }
             }
 
+            var noteIndexMap = new List<int>();
             if (NoteList is not null)
             {
                 foreach (var note in NoteList)
                 {
                     if (note is null)
+                    {
+                        noteIndexMap.Add(-1);
                         continue;
+                    }
+                    noteIndexMap.Add(clone.NoteList.Count);
                     clone.NoteList.Add(note.Clone());
+                }
+            }
+
+            int RemapNoteIndex(int index) =>
+                index >= 0 && index < noteIndexMap.Count ? noteIndexMap[index] : index;
+
+            if (CurveNoteTracks is not null)
+            {
+                foreach (var track in CurveNoteTracks)
+                {
+                    if (track is null)
+                        continue;
+                    var clonedTrack = track.Clone();
+                    clonedTrack.From = RemapNoteIndex(clonedTrack.From);
+                    clonedTrack.To = RemapNoteIndex(clonedTrack.To);
+                    clone.CurveNoteTracks.Add(clonedTrack);
                 }
             }
 

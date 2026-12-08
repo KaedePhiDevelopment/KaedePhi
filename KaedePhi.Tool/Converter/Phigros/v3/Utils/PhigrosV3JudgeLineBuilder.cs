@@ -1,5 +1,6 @@
 using KaedePhi.Core.Primitives;
 using KaedePhi.Tool.Common;
+using KaedePhi.Tool.Converter.Intermediate;
 using KaedePhi.Tool.Converter.Phigros.v3.Model;
 using KaedePhi.Tool.JudgeLine;
 using KaedePhi.Tool.JudgeLine.Intermediate;
@@ -26,6 +27,7 @@ public class PhigrosV3JudgeLineBuilder
     private readonly float _chartEndTime;
     private readonly PhigrosV3TimeMapper? _timeMapper;
     private readonly Action<string>? _warnLogger;
+    private readonly CancellationToken _ct;
 
     /// <summary>
     /// 初始化 Phigros V3 判定线构建器。
@@ -40,13 +42,31 @@ public class PhigrosV3JudgeLineBuilder
         float chartEndTime,
         Action<string>? warnLogger
     )
+        : this(options, globalBpm, chartEndTime, warnLogger, default) { }
+
+    /// <summary>
+    /// 初始化 Phigros V3 判定线构建器。
+    /// </summary>
+    /// <param name="options">处理配置</param>
+    /// <param name="globalBpm">谱面使用的全局节拍速度。</param>
+    /// <param name="chartEndTime">谱面结束时间。</param>
+    /// <param name="warnLogger">警告日志回调。</param>
+    /// <param name="ct">用于响应取消请求的令牌。</param>
+    public PhigrosV3JudgeLineBuilder(
+        IrToPhigrosV3ConvertOptions options,
+        float globalBpm,
+        float chartEndTime,
+        Action<string>? warnLogger,
+        CancellationToken ct
+    )
         : this(
             options,
             globalBpm,
             new Beat(chartEndTime / PhigrosTimePerBeat),
             chartEndTime,
             null,
-            warnLogger
+            warnLogger,
+            ct
         ) { }
 
     internal PhigrosV3JudgeLineBuilder(
@@ -55,7 +75,24 @@ public class PhigrosV3JudgeLineBuilder
         Beat chartEndBeat,
         Action<string>? warnLogger
     )
-        : this(options, PhigrosV3TimeMapper.TargetBpm, chartEndBeat, 0f, timeMapper, warnLogger) { }
+        : this(options, timeMapper, chartEndBeat, warnLogger, CancellationToken.None) { }
+
+    internal PhigrosV3JudgeLineBuilder(
+        IrToPhigrosV3ConvertOptions options,
+        PhigrosV3TimeMapper timeMapper,
+        Beat chartEndBeat,
+        Action<string>? warnLogger,
+        CancellationToken ct
+    )
+        : this(
+            options,
+            PhigrosV3TimeMapper.TargetBpm,
+            chartEndBeat,
+            0f,
+            timeMapper,
+            warnLogger,
+            ct
+        ) { }
 
     private PhigrosV3JudgeLineBuilder(
         IrToPhigrosV3ConvertOptions options,
@@ -63,7 +100,8 @@ public class PhigrosV3JudgeLineBuilder
         Beat chartEndBeat,
         float chartEndTime,
         PhigrosV3TimeMapper? timeMapper,
-        Action<string>? warnLogger
+        Action<string>? warnLogger,
+        CancellationToken ct
     )
     {
         _options = options;
@@ -73,6 +111,7 @@ public class PhigrosV3JudgeLineBuilder
         _chartEndTime = chartEndTime;
         _timeMapper = timeMapper;
         _warnLogger = warnLogger;
+        _ct = ct;
     }
 
     /// <summary>
@@ -138,7 +177,7 @@ public class PhigrosV3JudgeLineBuilder
         var speedEvents = primaryLayer.SpeedEvents;
 
         var (notesAbove, notesBelow) = PhigrosV3NoteBuilder.ConvertNotes(
-            preprocessedSrc.NoteList,
+            CurveNoteTrackExpander.ExpandNotes(preprocessedSrc, _warnLogger, _ct),
             speedEvents,
             _warnLogger,
             _options.NoteFilter.FilterFakeNotes,

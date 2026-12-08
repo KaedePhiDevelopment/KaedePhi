@@ -60,6 +60,114 @@ namespace KaedePhi.Tool.Common {
         }
         
         /// <summary>
+        /// 获取本地化资源字符串。
+        /// </summary>
+        internal static string curve_note_easing_number_invalid {
+            get {
+                return ResourceManager.GetString("curve_note_easing_number_invalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// 获取本地化资源字符串。
+        /// </summary>
+        internal static string curve_note_easing_type_invalid {
+            get {
+                return ResourceManager.GetString("curve_note_easing_type_invalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// 获取本地化资源字符串。
+        /// </summary>
+        internal static string curve_note_track_density_limit {
+            get {
+                return ResourceManager.GetString("curve_note_track_density_limit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// 获取本地化资源字符串。
+        /// </summary>
+        internal static string curve_note_track_expansion_limit {
+            get {
+                return ResourceManager.GetString("curve_note_track_expansion_limit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// 获取本地化资源字符串。
+        /// </summary>
+        internal static string curve_note_track_from {
+            get {
+                return ResourceManager.GetString("curve_note_track_from", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// 获取本地化资源字符串。
+        /// </summary>
+        internal static string curve_note_track_hold_beat_invalid {
+            get {
+                return ResourceManager.GetString("curve_note_track_hold_beat_invalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// 获取本地化资源字符串。
+        /// </summary>
+        internal static string curve_note_track_index_invalid {
+            get {
+                return ResourceManager.GetString("curve_note_track_index_invalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// 获取本地化资源字符串。
+        /// </summary>
+        internal static string curve_note_track_null_endpoint {
+            get {
+                return ResourceManager.GetString("curve_note_track_null_endpoint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// 获取本地化资源字符串。
+        /// </summary>
+        internal static string curve_note_track_null_item {
+            get {
+                return ResourceManager.GetString("curve_note_track_null_item", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// 获取本地化资源字符串。
+        /// </summary>
+        internal static string curve_note_track_to {
+            get {
+                return ResourceManager.GetString("curve_note_track_to", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// 获取本地化资源字符串。
+        /// </summary>
+        internal static string curve_note_track_type_invalid {
+            get {
+                return ResourceManager.GetString("curve_note_track_type_invalid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        /// 获取本地化资源字符串。
+        /// </summary>
+        internal static string curve_note_track_unsupported_export {
+            get {
+                return ResourceManager.GetString("curve_note_track_unsupported_export", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to 谱面噪域列表不能为 null。.
         /// </summary>
         internal static string ir_chart_block_area_list_null {

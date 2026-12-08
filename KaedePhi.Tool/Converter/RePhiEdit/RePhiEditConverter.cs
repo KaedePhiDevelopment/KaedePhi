@@ -70,7 +70,7 @@ public class RePhiEditConverter
         {
             _ct.ThrowIfCancellationRequested();
             var line = normalized.JudgeLineList[index];
-            lines.Add(JudgeLineBuilder.ConvertJudgeLine(line, options.Cutting));
+            lines.Add(JudgeLineBuilder.ConvertJudgeLine(line, options.Cutting, _ct, LogWarning));
             ChartExportProgressContext.Report(index + 1, normalized.JudgeLineList.Count);
         }
 
