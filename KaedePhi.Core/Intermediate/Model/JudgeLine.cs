@@ -225,6 +225,12 @@ namespace KaedePhi.Core.Intermediate.Model
             {
                 foreach (var note in NoteList)
                 {
+                    if (note is null)
+                    {
+                        noteIndexMap.Add(-1);
+                        continue;
+                    }
+
                     noteIndexMap.Add(clone.NoteList.Count);
                     clone.NoteList.Add(note.Clone());
                 }
