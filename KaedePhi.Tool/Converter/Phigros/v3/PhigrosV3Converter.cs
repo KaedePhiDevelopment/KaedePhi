@@ -49,8 +49,14 @@ public class PhigrosV3Converter
         for (var i = 0; i < input.JudgeLineList.Count; i++)
         {
             _ct.ThrowIfCancellationRequested();
-            judgeLines.Add(
-                IrJudgeLineBuilder.ConvertJudgeLine(input.JudgeLineList[i], i, defaultBpm)
+            judgeLines.AddRange(
+                IrJudgeLineBuilder.ConvertJudgeLines(
+                    input.JudgeLineList[i],
+                    i,
+                    defaultBpm,
+                    Warn,
+                    _ct
+                )
             );
         }
 

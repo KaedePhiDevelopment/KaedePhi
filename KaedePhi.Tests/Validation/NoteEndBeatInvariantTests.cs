@@ -308,6 +308,7 @@ public class NoteEndBeatInvariantTests
                 Type = Phigros.NoteType.Hold,
                 Time = 96,
                 HoldTime = 64,
+                Speed = 1f,
             }
         );
 
