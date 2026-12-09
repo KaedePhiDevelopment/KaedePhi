@@ -56,6 +56,9 @@
   <data name="ir_chart_judge_line_list_null" xml:space="preserve">
     <value>譜面判定線列表不能為 null。</value>
   </data>
+  <data name="ir_judge_line_group_unsupported" xml:space="preserve">
+    <value>{0} 不支援 JudgeLine.Group（值={1}），該組資訊將被丟棄。</value>
+  </data>
   <data name="ir_chart_block_area_list_null" xml:space="preserve">
     <value>譜面噪域列表不能為 null。</value>
   </data>

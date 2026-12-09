@@ -1,4 +1,5 @@
 using KaedePhi.Core.Formats.PhiChain.v6.Model;
+using KaedePhi.Tool.Common;
 using KaedePhi.Tool.Converter.PhiChain.Model;
 using KaedePhi.Tool.Converter;
 using KaedePhi.Tool.JudgeLine;
@@ -363,6 +364,14 @@ public static class JudgeLineBuilder
             warn($"PhiChain 不支持 JudgeLine.AttachUi（值='{src.AttachUi}'）");
         if (src.IsGif)
             warn("PhiChain 不支持 JudgeLine.IsGif（值=True）");
+        if (src.Group != 0)
+            warn(
+                string.Format(
+                    ToolResources.ir_judge_line_group_unsupported,
+                    "PhiChain",
+                    src.Group
+                )
+            );
         if (Math.Abs(src.BpmFactor - defaults.BpmFactor) > Common.Constants.FloatEpsilon)
             warn($"PhiChain 不支持 JudgeLine.BpmFactor（值={src.BpmFactor}）");
     }

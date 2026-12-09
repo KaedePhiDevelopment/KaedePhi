@@ -56,6 +56,15 @@ internal static class JudgeLineBuilder
         Action<string>? warn = null
     )
     {
+        if (src.Group != 0)
+            warn?.Invoke(
+                string.Format(
+                    ToolResources.ir_judge_line_group_unsupported,
+                    "PhiFans",
+                    src.Group
+                )
+            );
+
         var line = new Line
         {
             NoteList = CurveNoteTrackExpander

@@ -56,6 +56,9 @@
   <data name="ir_chart_judge_line_list_null" xml:space="preserve">
     <value>Chart judge line list cannot be null.</value>
   </data>
+  <data name="ir_judge_line_group_unsupported" xml:space="preserve">
+    <value>{0} does not support JudgeLine.Group (value={1}); the group assignment will be discarded.</value>
+  </data>
   <data name="ir_chart_block_area_list_null" xml:space="preserve">
     <value>Chart block area list cannot be null.</value>
   </data>

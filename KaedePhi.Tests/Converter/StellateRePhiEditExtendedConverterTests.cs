@@ -5,6 +5,7 @@ using KaedePhi.Tool.Common;
 using KaedePhi.Tool.Converter;
 using KaedePhi.Tool.Converter.Phigros.v3;
 using KaedePhi.Tool.Converter.Phigros.v3.Model;
+using KaedePhi.Tool.Converter.StellateRePhiEditExtended;
 using IrBlockArea = KaedePhi.Core.Intermediate.Model.BlockArea;
 using IrBpmItem = KaedePhi.Core.Intermediate.Model.BpmItem;
 using IrChart = KaedePhi.Core.Intermediate.Model.Chart;
@@ -553,6 +554,30 @@ public class StellateRePhiEditExtendedConverterTests
 
         var area = Assert.Single(imported.BlockAreaList);
         Assert.Equal(new Beat(4), area.DisappearBeat);
+    }
+
+    [Fact]
+    public void ImportMarkedLineWithNonDefaultGroup_WarnsAboutDroppedGroup()
+    {
+        var line = CreateBlockAreaLine("isSubtract0.png");
+        line.Group = 2;
+        SetFullLifecycleMarkers(line);
+        var warnings = new List<string>();
+        var converter = new StellateRePhiEditExtendedConverter { OnWarning = warnings.Add };
+        var source = new Chart
+        {
+            BpmList = [new() { Bpm = 120f, StartBeat = new Beat(0) }],
+            JudgeLineList = [line],
+        };
+
+        converter.ToIr(source);
+
+        Assert.Contains(
+            warnings,
+            warning =>
+                warning.Contains("JudgeLine.Group", StringComparison.Ordinal)
+                && warning.Contains("2", StringComparison.Ordinal)
+        );
     }
 
     [Fact]

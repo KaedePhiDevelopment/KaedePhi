@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using KaedePhi.Core.Intermediate.Model.Events;
 using KaedePhi.Core.Primitives;
 
 namespace KaedePhi.Core.Intermediate.Model
@@ -61,6 +63,11 @@ namespace KaedePhi.Core.Intermediate.Model
         /// 判定线的Z轴顺序
         /// </summary>
         public int ZOrder { get; set; } // Z轴顺序
+
+        /// <summary>
+        /// 判定线所属组。
+        /// </summary>
+        public int Group { get; set; }
 
         /// <summary>
         /// 判定线是否绑定UI
@@ -188,6 +195,7 @@ namespace KaedePhi.Core.Intermediate.Model
                 Father = Father,
                 IsCover = IsCover,
                 ZOrder = ZOrder,
+                Group = Group,
                 IsGif = IsGif,
                 BpmFactor = BpmFactor,
                 RotateWithFather = RotateWithFather,
@@ -203,13 +211,11 @@ namespace KaedePhi.Core.Intermediate.Model
                 YControls = new List<Controls.YControl>(),
             };
 
-            // 深拷贝列表；空集合视为正常谱面，跳过空元素
+            // 深拷贝列表；跳过空元素
             if (EventLayers is not null)
             {
-                foreach (var eventLayer in EventLayers)
+                foreach (var eventLayer in EventLayers.OfType<EventLayer>())
                 {
-                    if (eventLayer is null)
-                        continue;
                     clone.EventLayers.Add(eventLayer.Clone());
                 }
             }
@@ -219,26 +225,15 @@ namespace KaedePhi.Core.Intermediate.Model
             {
                 foreach (var note in NoteList)
                 {
-                    if (note is null)
-                    {
-                        noteIndexMap.Add(-1);
-                        continue;
-                    }
                     noteIndexMap.Add(clone.NoteList.Count);
                     clone.NoteList.Add(note.Clone());
                 }
             }
 
-            int RemapNoteIndex(int index) =>
-                index >= 0 && index < noteIndexMap.Count ? noteIndexMap[index] : index;
-
             if (CurveNoteTracks is not null)
             {
-                foreach (var track in CurveNoteTracks)
+                foreach (var clonedTrack in CurveNoteTracks.OfType<CurveNoteTrack>().Select(track => track.Clone()))
                 {
-                    if (track is null)
-                        continue;
-                    var clonedTrack = track.Clone();
                     clonedTrack.From = RemapNoteIndex(clonedTrack.From);
                     clonedTrack.To = RemapNoteIndex(clonedTrack.To);
                     clone.CurveNoteTracks.Add(clonedTrack);
@@ -257,6 +252,9 @@ namespace KaedePhi.Core.Intermediate.Model
                 clone.YControls.Add((Controls.YControl)control.Clone());
 
             return clone;
+
+            int RemapNoteIndex(int index) =>
+                index >= 0 && index < noteIndexMap.Count ? noteIndexMap[index] : index;
         }
     }
 }

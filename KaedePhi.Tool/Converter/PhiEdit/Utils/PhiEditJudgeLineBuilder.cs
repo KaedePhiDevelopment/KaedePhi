@@ -139,6 +139,14 @@ public class PhiEditJudgeLineBuilder
             );
         if (src.IsGif)
             Warn($"PE 不支持 JudgeLine.IsGif（值={src.IsGif}）");
+        if (src.Group != 0)
+            Warn(
+                string.Format(
+                    ToolResources.ir_judge_line_group_unsupported,
+                    "PE",
+                    src.Group
+                )
+            );
         if (Math.Abs(src.BpmFactor - 1f) > Constants.FloatEpsilon)
             Warn($"PE 不支持 JudgeLine.BpmFactor（值={src.BpmFactor}）");
 

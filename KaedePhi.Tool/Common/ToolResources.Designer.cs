@@ -238,6 +238,15 @@ namespace KaedePhi.Tool.Common {
                 return ResourceManager.GetString("ir_chart_judge_line_list_null", resourceCulture);
             }
         }
+
+        /// <summary>
+        /// 获取本地化资源字符串。
+        /// </summary>
+        internal static string ir_judge_line_group_unsupported {
+            get {
+                return ResourceManager.GetString("ir_judge_line_group_unsupported", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Phigros 映射时间与尾事件哨兵冲突。.

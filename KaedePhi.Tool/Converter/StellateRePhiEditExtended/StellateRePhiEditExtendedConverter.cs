@@ -158,6 +158,14 @@ public sealed class StellateRePhiEditExtendedConverter
         foreach (var (line, index) in blockAreaLines)
         {
             _ct.ThrowIfCancellationRequested();
+            if (line.Group != 0)
+                LogWarning(
+                    string.Format(
+                        ToolResources.ir_judge_line_group_unsupported,
+                        "IR 噪域",
+                        line.Group
+                    )
+                );
             geometryConverter.PrepareLine(index);
             if (line.Notes is { Count: > 0 })
                 LogWarning(string.Format(ToolResources.stellate_warning_notes_ignored, index));

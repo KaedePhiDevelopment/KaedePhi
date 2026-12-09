@@ -45,7 +45,9 @@ public class PhigrosV3JudgeLineBuilder
         float chartEndTime,
         Action<string>? warnLogger
     )
-        : this(options, globalBpm, chartEndTime, warnLogger, default) { }
+        : this(options, globalBpm, chartEndTime, warnLogger, default)
+    {
+    }
 
     /// <summary>
     /// 初始化 Phigros V3 判定线构建器。
@@ -70,7 +72,9 @@ public class PhigrosV3JudgeLineBuilder
             null,
             warnLogger,
             ct
-        ) { }
+        )
+    {
+    }
 
     internal PhigrosV3JudgeLineBuilder(
         IrToPhigrosV3ConvertOptions options,
@@ -78,7 +82,9 @@ public class PhigrosV3JudgeLineBuilder
         Beat chartEndBeat,
         Action<string>? warnLogger
     )
-        : this(options, timeMapper, chartEndBeat, warnLogger, CancellationToken.None) { }
+        : this(options, timeMapper, chartEndBeat, warnLogger, CancellationToken.None)
+    {
+    }
 
     internal PhigrosV3JudgeLineBuilder(
         IrToPhigrosV3ConvertOptions options,
@@ -95,7 +101,9 @@ public class PhigrosV3JudgeLineBuilder
             timeMapper,
             warnLogger,
             ct
-        ) { }
+        )
+    {
+    }
 
     private PhigrosV3JudgeLineBuilder(
         IrToPhigrosV3ConvertOptions options,
@@ -381,7 +389,8 @@ public class PhigrosV3JudgeLineBuilder
         List<PhigrosEvent> events,
         int timeScale
     ) =>
-        events
+    [
+        .. events
             .Select(ev =>
                 new PhigrosEvent(
                     ScaleEventTime(ev.StartTime, timeScale),
@@ -392,13 +401,14 @@ public class PhigrosV3JudgeLineBuilder
                     ev.End2
                 )
             )
-            .ToList();
+    ];
 
     private static List<PhigrosSpeedEvent> ScaleSpeedEvents(
         List<PhigrosSpeedEvent> events,
         int timeScale
     ) =>
-        events
+    [
+        .. events
             .Select(ev =>
                 new PhigrosSpeedEvent(
                     ScaleEventTime(ev.StartTime, timeScale),
@@ -406,11 +416,11 @@ public class PhigrosV3JudgeLineBuilder
                     ev.Value
                 )
             )
-            .ToList();
+    ];
 
     private static float ScaleEventTime(float time, int timeScale)
     {
-        if (time == PhigrosV3TimeMapper.TailEventEndTime)
+        if (Math.Abs(time - PhigrosV3TimeMapper.TailEventEndTime) < Constants.FloatEpsilon)
             return time;
 
         var scaled = time * timeScale;
@@ -585,10 +595,10 @@ public class PhigrosV3JudgeLineBuilder
         // 处理最后一个事件之后的空隙：若 EndValue 为负，保持到谱面结束
         if (segStart.HasValue)
         {
-            if (lastEndValue < 0)
-                segments.Add((segStart.Value, _chartEndBeat));
-            else
-                segments.Add((segStart.Value, lastEndBeat));
+            segments.Add(lastEndValue < 0 
+                ? (segStart.Value, _chartEndBeat) 
+                : (segStart.Value, lastEndBeat)
+            );
         }
 
         return segments;
@@ -708,9 +718,9 @@ public class PhigrosV3JudgeLineBuilder
         var renderX = CoordinateGeometry.ToTargetX(absoluteIrX, renderProfile);
         var renderY = CoordinateGeometry.ToTargetY(absoluteIrY, renderProfile);
         return renderX >= renderProfile.MinX
-            && renderX <= renderProfile.MaxX
-            && renderY >= renderProfile.MinY
-            && renderY <= renderProfile.MaxY;
+               && renderX <= renderProfile.MaxX
+               && renderY >= renderProfile.MinY
+               && renderY <= renderProfile.MaxY;
     }
 
     /// <summary>
@@ -974,6 +984,14 @@ public class PhigrosV3JudgeLineBuilder
             );
         if (src.IsGif)
             Warn($"PhigrosV3 不支持 JudgeLine.IsGif（值={src.IsGif}）");
+        if (src.Group != 0)
+            Warn(
+                string.Format(
+                    ToolResources.ir_judge_line_group_unsupported,
+                    "PhigrosV3",
+                    src.Group
+                )
+            );
         WarnIfUnsupportedControlFields(src);
     }
 
