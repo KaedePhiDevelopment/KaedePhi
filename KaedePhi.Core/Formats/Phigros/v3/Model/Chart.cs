@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using KaedePhi.Core.Primitives;
 using Newtonsoft.Json;
 
 namespace KaedePhi.Core.Formats.Phigros.v3.Model
@@ -35,7 +36,7 @@ namespace KaedePhi.Core.Formats.Phigros.v3.Model
         /// <summary>
         /// 坐标系边界
         /// </summary>
-        public static Common.CoordinateSystem CoordinateSystem { get; } =
+        public static CoordinateSystem CoordinateSystem { get; } =
             new()
             {
                 MaxX = 1f,

@@ -1,4 +1,4 @@
-namespace KaedePhi.Core.Common
+namespace KaedePhi.Core.Primitives
 {
     /// <summary>
     /// 判定线坐标系信息，描述判定线在谱面中的坐标范围与旋转方向。

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using KaedePhi.Core.Primitives;
 
 namespace KaedePhi.Core.Intermediate.Model
 {
@@ -11,7 +12,7 @@ namespace KaedePhi.Core.Intermediate.Model
         /// <summary>
         /// 坐标系边界
         /// </summary>
-        public static Common.CoordinateSystem CoordinateSystem { get; } =
+        public static CoordinateSystem CoordinateSystem { get; } =
             new()
             {
                 MaxX = 1f,

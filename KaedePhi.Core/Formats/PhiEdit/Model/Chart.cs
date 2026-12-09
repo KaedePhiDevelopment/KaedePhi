@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using KaedePhi.Core.Primitives;
 
 namespace KaedePhi.Core.Formats.PhiEdit.Model
 {
@@ -16,7 +17,7 @@ namespace KaedePhi.Core.Formats.PhiEdit.Model
         /// <summary>
         /// 坐标系边界
         /// </summary>
-        public static Common.CoordinateSystem CoordinateSystem { get; } =
+        public static CoordinateSystem CoordinateSystem { get; } =
             new()
             {
                 MaxX = 2048f,

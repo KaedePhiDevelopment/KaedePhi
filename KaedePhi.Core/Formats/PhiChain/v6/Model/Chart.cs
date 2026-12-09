@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using KaedePhi.Core.Primitives;
 using Newtonsoft.Json;
 
 namespace KaedePhi.Core.Formats.PhiChain.v6.Model
@@ -36,7 +37,7 @@ namespace KaedePhi.Core.Formats.PhiChain.v6.Model
         /// <summary>
         /// 坐标系边界
         /// </summary>
-        public static Common.CoordinateSystem CoordinateSystem { get; } =
+        public static CoordinateSystem CoordinateSystem { get; } =
             new()
             {
                 MaxX = 675f,

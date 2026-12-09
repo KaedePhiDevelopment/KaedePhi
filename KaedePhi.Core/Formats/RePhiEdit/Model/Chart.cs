@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using JetBrains.Annotations;
+using KaedePhi.Core.Primitives;
 using Newtonsoft.Json;
 
 namespace KaedePhi.Core.Formats.RePhiEdit.Model
@@ -13,7 +14,7 @@ namespace KaedePhi.Core.Formats.RePhiEdit.Model
         /// <summary>
         /// 坐标系边界
         /// </summary>
-        public static Common.CoordinateSystem CoordinateSystemInstance { get; } =
+        public static CoordinateSystem CoordinateSystemInstance { get; } =
             new()
             {
                 MaxX = 675f,
