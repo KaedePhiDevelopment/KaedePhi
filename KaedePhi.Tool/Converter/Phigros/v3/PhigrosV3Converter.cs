@@ -119,9 +119,9 @@ public class PhigrosV3Converter
         {
             _ct.ThrowIfCancellationRequested();
             var line = normalized.JudgeLineList[index];
-            var converted = judgeLineConverter.ConvertJudgeLine(line, normalized.JudgeLineList);
-            if (converted is not null)
-                judgeLines.Add(converted);
+            judgeLines.AddRange(
+                judgeLineConverter.ConvertJudgeLines(line, normalized.JudgeLineList, index)
+            );
             ChartExportProgressContext.Report(index + 1, normalized.JudgeLineList.Count);
         }
 

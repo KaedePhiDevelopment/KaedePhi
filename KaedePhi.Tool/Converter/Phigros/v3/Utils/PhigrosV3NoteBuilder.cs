@@ -1,3 +1,4 @@
+using System.Numerics;
 using KaedePhi.Core.Primitives;
 using KaedePhi.Tool.Common;
 using IrEventLayer = KaedePhi.Core.Intermediate.Model.Events.EventLayer;
@@ -34,7 +35,8 @@ public static class PhigrosV3NoteBuilder
         Action<string>? warnLogger,
         bool filterFakeNotes,
         PhigrosV3TimeMapper? timeMapper,
-        float bpmFactor
+        float bpmFactor,
+        int timeScale = 1
     )
     {
         if (notes is not { Count: > 0 })
@@ -48,7 +50,14 @@ public static class PhigrosV3NoteBuilder
             if (filterFakeNotes && note.IsFake)
                 continue;
 
-            var converted = ConvertNote(note, speedEvents, warnLogger, timeMapper, bpmFactor);
+            var converted = ConvertNote(
+                note,
+                speedEvents,
+                warnLogger,
+                timeMapper,
+                bpmFactor,
+                timeScale
+            );
             if (note.Above)
                 above.Add(converted);
             else
@@ -76,14 +85,17 @@ public static class PhigrosV3NoteBuilder
         List<IrSpeedEvent>? speedEvents,
         Action<string>? warnLogger,
         PhigrosV3TimeMapper? timeMapper,
-        float bpmFactor
+        float bpmFactor,
+        int timeScale = 1
     )
     {
         WarnIfUnsupportedNoteFields(src, warnLogger);
 
         var startBeat = (double)src.StartBeat;
         var time = timeMapper is null
-            ? (int)Math.Round(startBeat * 32)
+            ? timeScale == 1
+                ? (int)Math.Round(startBeat * 32)
+                : GetExactNoteTime(src.StartBeat, timeScale)
             : timeMapper.ToNoteTime(src.StartBeat, bpmFactor);
 
         var phigrosType = ConvertNoteType(src.Type);
@@ -95,7 +107,9 @@ public static class PhigrosV3NoteBuilder
         {
             var endBeat = (double)src.EndBeat;
             holdTime = timeMapper is null
-                ? (float)((endBeat - startBeat) * 32)
+                ? timeScale == 1
+                    ? (float)((endBeat - startBeat) * 32)
+                    : GetExactHoldTime(src.StartBeat, src.EndBeat, timeScale)
                 : timeMapper.ToHoldTime(src.StartBeat, src.EndBeat, bpmFactor);
             speed = GetSpeedAtBeat(speedEvents, endBeat);
         }
@@ -108,6 +122,65 @@ public static class PhigrosV3NoteBuilder
             HoldTime = holdTime,
             Speed = speed,
         };
+    }
+
+    internal static int GetRequiredTimeScale(Beat beat)
+    {
+        var denominator = beat[2];
+        var numerator = ((BigInteger)beat[0] * denominator + beat[1]) * 32;
+        var divisor = BigInteger.GreatestCommonDivisor(BigInteger.Abs(numerator), denominator);
+        return (int)(denominator / divisor);
+    }
+
+    internal static int GetRequiredTimeScale(IrNote note)
+    {
+        var scale = GetRequiredTimeScale(note.StartBeat);
+        if (note.Type == NoteType.Hold)
+            scale = LeastCommonMultiple(scale, GetRequiredTimeScale(note.EndBeat));
+        return scale;
+    }
+
+    private static int GetExactNoteTime(Beat beat, int timeScale)
+    {
+        var time = GetExactScaledTime(beat, timeScale);
+        return time < int.MinValue || time > int.MaxValue
+            ? throw new FormatException("Phigros 音符时间超出可编码范围。")
+            : (int)time;
+    }
+
+    private static float GetExactHoldTime(Beat startBeat, Beat endBeat, int timeScale)
+    {
+        var holdTime =
+            GetExactScaledTime(endBeat, timeScale) - GetExactScaledTime(startBeat, timeScale);
+        var encoded = (float)holdTime;
+        if (
+            !float.IsFinite(encoded)
+            || new BigInteger((double)encoded) != holdTime
+        )
+            throw new FormatException("Phigros Hold 音符持续时间无法精确编码。");
+        return encoded;
+    }
+
+    private static BigInteger GetExactScaledTime(Beat beat, int timeScale)
+    {
+        if (timeScale <= 0)
+            throw new ArgumentOutOfRangeException(nameof(timeScale));
+
+        var denominator = beat[2];
+        var numerator = ((BigInteger)beat[0] * denominator + beat[1]) * 32 * timeScale;
+        var quotient = BigInteger.DivRem(numerator, denominator, out var remainder);
+        if (!remainder.IsZero)
+            throw new FormatException("Phigros 音符时间无法按目标 BPM 精确编码。");
+        return quotient;
+    }
+
+    internal static int LeastCommonMultiple(int left, int right)
+    {
+        var divisor = BigInteger.GreatestCommonDivisor(left, right);
+        var result = (BigInteger)left / divisor * right;
+        return result > int.MaxValue
+            ? throw new FormatException("PhigrosV3 判定线目标 BPM 超出可编码范围。")
+            : (int)result;
     }
 
     private static float GetSpeedAtBeat(List<IrSpeedEvent>? speedEvents, double beat)

@@ -5,10 +5,13 @@ using KaedePhi.Tool.Converter.Phigros.v3.Model;
 using KaedePhi.Tool.JudgeLine;
 using KaedePhi.Tool.JudgeLine.Intermediate;
 using KaedePhi.Tool.Layer.Intermediate;
+using IrNote = KaedePhi.Core.Intermediate.Model.Note;
 using IrEventLayer = KaedePhi.Core.Intermediate.Model.Events.EventLayer;
 using IrJudgeLine = KaedePhi.Core.Intermediate.Model.JudgeLine;
 using PhigrosEvent = KaedePhi.Core.Formats.Phigros.v3.Model.Event;
 using PhigrosJudgeLine = KaedePhi.Core.Formats.Phigros.v3.Model.JudgeLine;
+using PhigrosNote = KaedePhi.Core.Formats.Phigros.v3.Model.Note;
+using PhigrosSpeedEvent = KaedePhi.Core.Formats.Phigros.v3.Model.SpeedEvent;
 
 namespace KaedePhi.Tool.Converter.Phigros.v3.Utils;
 
@@ -122,6 +125,22 @@ public class PhigrosV3JudgeLineBuilder
     /// <returns>转换后的 Phigros V3 判定线；匹配过滤条件时返回空值</returns>
     public PhigrosJudgeLine? ConvertJudgeLine(IrJudgeLine src, List<IrJudgeLine> allLine)
     {
+        return ConvertJudgeLines(src, allLine, false, -1).FirstOrDefault();
+    }
+
+    internal List<PhigrosJudgeLine> ConvertJudgeLines(
+        IrJudgeLine src,
+        List<IrJudgeLine> allLine,
+        int sourceLineIndex
+    ) => ConvertJudgeLines(src, allLine, true, sourceLineIndex);
+
+    private List<PhigrosJudgeLine> ConvertJudgeLines(
+        IrJudgeLine src,
+        List<IrJudgeLine> allLine,
+        bool splitInexpressibleNotes,
+        int sourceLineIndex
+    )
+    {
         WarnIfUnsupportedJudgeLineFields(src);
         WarnIfUnsupportedFloorPosition(src);
 
@@ -135,7 +154,7 @@ public class PhigrosV3JudgeLineBuilder
                 )
             ) || (_options.LineFilter.RemoveAttachUiLine && src.AttachUi.HasValue)
         )
-            return null;
+            return [];
 
         // 在克隆上预处理，避免原地修改调用方传入的判定线
         var preprocessedSrc = src.Clone();
@@ -163,6 +182,124 @@ public class PhigrosV3JudgeLineBuilder
             }
         }
 
+        if (_options.NegativeAlpha.Enabled)
+            ApplyNegativeAlphaElevation(preprocessedSrc);
+
+        var primaryLayer = _phigrosV3EventBuilder.ResolvePrimaryLayer(preprocessedSrc.EventLayers);
+        var expandedNotes = CurveNoteTrackExpander.ExpandNotes(
+            preprocessedSrc,
+            _warnLogger,
+            _ct
+        );
+
+        if (!splitInexpressibleNotes || _timeMapper is not null)
+            return
+            [
+                BuildJudgeLine(
+                    preprocessedSrc,
+                    expandedNotes,
+                    primaryLayer
+                ),
+            ];
+
+        var noteGroups = new SortedDictionary<int, List<(int Index, IrNote Note)>>();
+        for (var index = 0; index < expandedNotes.Count; index++)
+        {
+            _ct.ThrowIfCancellationRequested();
+            var note = expandedNotes[index];
+            if (_options.NoteFilter.FilterFakeNotes && note.IsFake)
+                continue;
+
+            var startScale = PhigrosV3NoteBuilder.GetRequiredTimeScale(note.StartBeat);
+            var timeScale =
+                startScale == 1
+                    ? 1
+                    : PhigrosV3NoteBuilder.GetRequiredTimeScale(note);
+            if (!noteGroups.TryGetValue(timeScale, out var group))
+            {
+                group = [];
+                noteGroups.Add(timeScale, group);
+            }
+
+            group.Add((index, note));
+        }
+
+        var regularNotes = noteGroups.TryGetValue(1, out var regularGroup)
+            ? regularGroup.Select(item => item.Note).ToList()
+            : [];
+        var regularLine = BuildJudgeLine(preprocessedSrc, regularNotes, primaryLayer);
+        var result = new List<PhigrosJudgeLine> { regularLine };
+
+        foreach (var (timeScale, groupedNotes) in noteGroups)
+        {
+            if (timeScale == 1)
+                continue;
+
+            _ct.ThrowIfCancellationRequested();
+            var notes = groupedNotes.Select(item => item.Note).ToList();
+            var (notesAbove, notesBelow) = PhigrosV3NoteBuilder.ConvertNotes(
+                notes,
+                primaryLayer.SpeedEvents,
+                _warnLogger,
+                filterFakeNotes: false,
+                timeMapper: null,
+                bpmFactor: preprocessedSrc.BpmFactor,
+                timeScale: timeScale
+            );
+            var clonedLine = CreateScaledInvisibleLine(
+                regularLine,
+                notesAbove,
+                notesBelow,
+                timeScale
+            );
+            WarnCloneCreation(src, sourceLineIndex, groupedNotes[0], clonedLine, timeScale);
+            for (var index = 0; index < groupedNotes.Count; index++)
+            {
+                WarnNoteMoved(
+                    src,
+                    sourceLineIndex,
+                    groupedNotes[index],
+                    clonedLine,
+                    timeScale,
+                    isNewLine: index == 0
+                );
+            }
+
+            result.Add(clonedLine);
+        }
+
+        return result;
+    }
+
+    private void WarnCloneCreation(
+        IrJudgeLine source,
+        int sourceLineIndex,
+        (int Index, IrNote Note) cause,
+        PhigrosJudgeLine target,
+        int timeScale
+    ) =>
+        Warn(
+            $"PhigrosV3：原判定线[{sourceLineIndex}]“{source.Name}”的展开音符#{cause.Index + 1}（起拍={cause.Note.StartBeat}）对应的 32×拍数不是整数，需要时间倍率 k={timeScale} 才能精确表示；因此创建透明克隆线。新线属性：BPM={target.Bpm}，时间倍率={timeScale}，透明度=0，音符数={target.NotesAbove.Count + target.NotesBelow.Count}。"
+        );
+
+    private void WarnNoteMoved(
+        IrJudgeLine source,
+        int sourceLineIndex,
+        (int Index, IrNote Note) moved,
+        PhigrosJudgeLine target,
+        int timeScale,
+        bool isNewLine
+    ) =>
+        Warn(
+            $"PhigrosV3：原判定线[{sourceLineIndex}]“{source.Name}”的展开音符#{moved.Index + 1}（类型={moved.Note.Type}，起拍={moved.Note.StartBeat}）已移动到{(isNewLine ? "新建" : "复用")}透明克隆线，目标属性：BPM={target.Bpm}，时间倍率={timeScale}，透明度=0。"
+        );
+
+    private PhigrosJudgeLine BuildJudgeLine(
+        IrJudgeLine preprocessedSrc,
+        List<IrNote> notes,
+        IrEventLayer primaryLayer
+    )
+    {
         var lineBpm = _timeMapper is null
             ? _globalBpm / preprocessedSrc.BpmFactor
             : PhigrosV3TimeMapper.TargetBpm;
@@ -170,27 +307,21 @@ public class PhigrosV3JudgeLineBuilder
             ? _chartEndTime
             : _timeMapper.ToEventTime(_chartEndBeat, preprocessedSrc.BpmFactor) + 1f;
 
-        if (_options.NegativeAlpha.Enabled)
-            ApplyNegativeAlphaElevation(preprocessedSrc);
-
-        var primaryLayer = _phigrosV3EventBuilder.ResolvePrimaryLayer(preprocessedSrc.EventLayers);
-        var speedEvents = primaryLayer.SpeedEvents;
+        var phigrosLine = new PhigrosJudgeLine
+        {
+            Bpm = lineBpm,
+        };
 
         var (notesAbove, notesBelow) = PhigrosV3NoteBuilder.ConvertNotes(
-            CurveNoteTrackExpander.ExpandNotes(preprocessedSrc, _warnLogger, _ct),
-            speedEvents,
+            notes,
+            primaryLayer.SpeedEvents,
             _warnLogger,
             _options.NoteFilter.FilterFakeNotes,
             _timeMapper,
             preprocessedSrc.BpmFactor
         );
-
-        var phigrosLine = new PhigrosJudgeLine
-        {
-            Bpm = lineBpm,
-            NotesAbove = notesAbove,
-            NotesBelow = notesBelow,
-        };
+        phigrosLine.NotesAbove = notesAbove;
+        phigrosLine.NotesBelow = notesBelow;
 
         _phigrosV3EventBuilder.ConvertLineEvents(
             phigrosLine,
@@ -212,6 +343,80 @@ public class PhigrosV3JudgeLineBuilder
         }
 
         return phigrosLine;
+    }
+
+    private static PhigrosJudgeLine CreateScaledInvisibleLine(
+        PhigrosJudgeLine source,
+        List<PhigrosNote> notesAbove,
+        List<PhigrosNote> notesBelow,
+        int timeScale
+    )
+    {
+        var bpm = source.Bpm * timeScale;
+        if (!float.IsFinite(bpm) || bpm <= 0f)
+            throw new FormatException("PhigrosV3 判定线目标 BPM 超出可编码范围。");
+
+        return new PhigrosJudgeLine
+        {
+            Bpm = bpm,
+            NotesAbove = notesAbove,
+            NotesBelow = notesBelow,
+            JudgeLineMoveEvents = ScaleEvents(source.JudgeLineMoveEvents, timeScale),
+            JudgeLineRotateEvents = ScaleEvents(source.JudgeLineRotateEvents, timeScale),
+            JudgeLineDisappearEvents =
+            [
+                new PhigrosEvent
+                {
+                    StartTime = 0f,
+                    EndTime = PhigrosV3TimeMapper.TailEventEndTime,
+                    Start = 0f,
+                    End = 0f,
+                },
+            ],
+            SpeedEvents = ScaleSpeedEvents(source.SpeedEvents, timeScale),
+        };
+    }
+
+    private static List<PhigrosEvent> ScaleEvents(
+        List<PhigrosEvent> events,
+        int timeScale
+    ) =>
+        events
+            .Select(ev =>
+                new PhigrosEvent(
+                    ScaleEventTime(ev.StartTime, timeScale),
+                    ScaleEventTime(ev.EndTime, timeScale),
+                    ev.Start,
+                    ev.End,
+                    ev.Start2,
+                    ev.End2
+                )
+            )
+            .ToList();
+
+    private static List<PhigrosSpeedEvent> ScaleSpeedEvents(
+        List<PhigrosSpeedEvent> events,
+        int timeScale
+    ) =>
+        events
+            .Select(ev =>
+                new PhigrosSpeedEvent(
+                    ScaleEventTime(ev.StartTime, timeScale),
+                    ScaleEventTime(ev.EndTime, timeScale),
+                    ev.Value
+                )
+            )
+            .ToList();
+
+    private static float ScaleEventTime(float time, int timeScale)
+    {
+        if (time == PhigrosV3TimeMapper.TailEventEndTime)
+            return time;
+
+        var scaled = time * timeScale;
+        return !float.IsFinite(scaled)
+            ? throw new FormatException("PhigrosV3 事件时间超出可编码范围。")
+            : scaled;
     }
 
     private void WarnIfUnsupportedFloorPosition(IrJudgeLine line)

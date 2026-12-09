@@ -751,6 +751,132 @@ public class PhigrosV3JudgeLineBuilderTests
     }
 
     [Fact]
+    public void FromIr_WithSingleBpm_ReparameterizesNotesOnReusableInvisibleClones()
+    {
+        var source = new JudgeLine
+        {
+            BpmFactor = 2f,
+            NoteList =
+            [
+                new Note { StartBeat = Beat(0.5), EndBeat = Beat(0.5) },
+                new Note
+                {
+                    Type = NoteType.Hold,
+                    StartBeat = Beat(1d / 3),
+                    EndBeat = Beat(2d / 3),
+                },
+                new Note { StartBeat = Beat(2d / 3), EndBeat = Beat(2d / 3) },
+                new Note { StartBeat = Beat(1d / 5), EndBeat = Beat(1d / 5) },
+            ],
+            EventLayers =
+            [
+                new EventLayer
+                {
+                    MoveXEvents = [DoubleEvent(0, 1, 0, 1)],
+                    AlphaEvents = [IntEvent(0, 1, 255, 255)],
+                    SpeedEvents = [SpeedEvent(0, 1, 4.5f, 4.5f)],
+                },
+            ],
+        };
+        var chart = CreateChart(source);
+        var warnings = new List<string>();
+        var converter = new global::KaedePhi.Tool.Converter.Phigros.v3.PhigrosV3Converter
+        {
+            OnWarning = warnings.Add,
+        };
+
+        var converted = converter.FromIr(chart, new IrToPhigrosV3ConvertOptions());
+
+        converted.JudgeLineList.Should().HaveCount(3);
+        var regularLine = converted.JudgeLineList[0];
+        regularLine.Bpm.Should().Be(60f);
+        regularLine.NotesAbove.Select(note => note.Time).Should().Equal(16);
+
+        var tripletLine = converted.JudgeLineList[1];
+        tripletLine.Bpm.Should().Be(180f);
+        tripletLine.NotesAbove.Select(note => note.Time).Should().Equal(32, 64);
+        tripletLine.NotesAbove[0].HoldTime.Should().Be(32f);
+        tripletLine.JudgeLineMoveEvents[0].EndTime.Should().Be(1.5f);
+        tripletLine.SpeedEvents[0].EndTime.Should().Be(1.5f);
+        tripletLine.JudgeLineDisappearEvents.Should().ContainSingle();
+        tripletLine.JudgeLineDisappearEvents[0].EndTime.Should().Be(1_000_000_000f);
+        tripletLine.JudgeLineDisappearEvents[0].Start.Should().Be(0f);
+        tripletLine.JudgeLineDisappearEvents[0].End.Should().Be(0f);
+
+        warnings.Should().Contain(message =>
+            message.Contains("对应的 32×拍数不是整数", StringComparison.Ordinal)
+            && message.Contains("BPM=180", StringComparison.Ordinal)
+            && message.Contains("时间倍率 k=3", StringComparison.Ordinal)
+        );
+        warnings.Should().Contain(message =>
+            message.Contains("已移动到新建透明克隆线", StringComparison.Ordinal)
+            && message.Contains("BPM=180", StringComparison.Ordinal)
+        );
+        warnings.Should().Contain(message =>
+            message.Contains("已移动到复用透明克隆线", StringComparison.Ordinal)
+            && message.Contains("BPM=180", StringComparison.Ordinal)
+        );
+
+        var quintupletLine = converted.JudgeLineList[2];
+        quintupletLine.Bpm.Should().Be(300f);
+        quintupletLine.NotesAbove.Select(note => note.Time).Should().Equal(32);
+        quintupletLine.JudgeLineDisappearEvents.Should().ContainSingle();
+        quintupletLine.JudgeLineDisappearEvents[0].Start.Should().Be(0f);
+        quintupletLine.JudgeLineDisappearEvents[0].End.Should().Be(0f);
+        source.NoteList.Should().HaveCount(4);
+        source.EventLayers[0].AlphaEvents.Should().ContainSingle();
+    }
+
+    [Fact]
+    public void FromIr_WithMultipleBpms_DoesNotCreateExactTimingClones()
+    {
+        var chart = new Chart
+        {
+            BpmList =
+            [
+                new BpmItem { StartBeat = Beat(0), Bpm = 120f },
+                new BpmItem { StartBeat = Beat(4), Bpm = 180f },
+            ],
+            JudgeLineList =
+            [
+                new JudgeLine
+                {
+                    NoteList = [new Note { StartBeat = Beat(1d / 3), EndBeat = Beat(1d / 3) }],
+                },
+            ],
+        };
+
+        var converted = new global::KaedePhi.Tool.Converter.Phigros.v3.PhigrosV3Converter()
+            .FromIr(chart, new IrToPhigrosV3ConvertOptions());
+
+        converted.JudgeLineList.Should().ContainSingle();
+        converted.JudgeLineList[0].Bpm.Should().Be(1000f);
+        converted.JudgeLineList[0].NotesAbove.Single().Time.Should().Be(89);
+    }
+
+    [Fact]
+    public void FromIr_WithSameTargetBpmOnDifferentLines_CreatesSeparateClones()
+    {
+        var firstLine = new JudgeLine
+        {
+            NoteList = [new Note { StartBeat = Beat(1d / 3), EndBeat = Beat(1d / 3) }],
+        };
+        var secondLine = new JudgeLine
+        {
+            NoteList = [new Note { StartBeat = Beat(2d / 3), EndBeat = Beat(2d / 3) }],
+        };
+
+        var converted = new global::KaedePhi.Tool.Converter.Phigros.v3.PhigrosV3Converter()
+            .FromIr(CreateChart(firstLine, secondLine), new IrToPhigrosV3ConvertOptions());
+
+        converted.JudgeLineList.Should().HaveCount(4);
+        converted.JudgeLineList[1].Bpm.Should().Be(360f);
+        converted.JudgeLineList[1].NotesAbove.Single().Time.Should().Be(32);
+        converted.JudgeLineList[3].Bpm.Should().Be(360f);
+        converted.JudgeLineList[3].NotesAbove.Single().Time.Should().Be(64);
+    }
+
+    [Fact]
     public void FromIr_WithSingleBpm_DoesNotApplyMappedTimeSentinel()
     {
         var chart = new Chart
