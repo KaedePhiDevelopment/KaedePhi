@@ -44,7 +44,7 @@ internal sealed class PhigrosV3TimeMapper
             }
             else if (
                 beat > new Beat(0)
-                && Math.Abs(bpm - currentBpm) > Common.Constants.FloatEpsilon
+                && Math.Abs(bpm - currentBpm) > Constants.FloatEpsilon
             )
             {
                 changes.Add((beat, bpm));

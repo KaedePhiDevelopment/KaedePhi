@@ -32,7 +32,7 @@ namespace KaedePhi.Core.Intermediate.Model
         /// <summary>
         /// 判定线事件层列表
         /// </summary>
-        public List<Events.EventLayer> EventLayers { get; set; } = new(); // 事件层
+        public List<EventLayer> EventLayers { get; set; } = new(); // 事件层
 
         /// <summary>
         /// 父级判定线索引，-1表示无父级
@@ -57,7 +57,7 @@ namespace KaedePhi.Core.Intermediate.Model
         /// <summary>
         /// 特殊事件层（故事板）
         /// </summary>
-        public Events.ExtendLayer ExtendedLayer { get; set; } = new();
+        public ExtendLayer ExtendedLayer { get; set; } = new();
 
         /// <summary>
         /// 判定线的Z轴顺序
@@ -200,7 +200,7 @@ namespace KaedePhi.Core.Intermediate.Model
                 BpmFactor = BpmFactor,
                 RotateWithFather = RotateWithFather,
                 AttachUi = AttachUi,
-                EventLayers = new List<Events.EventLayer>(),
+                EventLayers = new List<EventLayer>(),
                 NoteList = new List<Note>(),
                 CurveNoteTracks = new List<CurveNoteTrack>(),
                 ExtendedLayer = ExtendedLayer.Clone(),

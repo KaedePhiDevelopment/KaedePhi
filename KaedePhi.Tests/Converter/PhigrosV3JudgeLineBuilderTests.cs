@@ -167,7 +167,7 @@ public class PhigrosV3JudgeLineBuilderTests
         source.SizeControls.Reverse();
         source.SkewControls.Reverse();
         source.YControls.Reverse();
-        var line = KaedePhi.Tool.Converter.RePhiEdit.Utils.JudgeLineBuilder.ConvertJudgeLine(
+        var line = Tool.Converter.RePhiEdit.Utils.JudgeLineBuilder.ConvertJudgeLine(
             source
         );
         var warnings = new List<string>();
@@ -223,7 +223,7 @@ public class PhigrosV3JudgeLineBuilderTests
                 {
                     AlphaEvents =
                     [
-                        new IrEvents.Event<int>
+                        new Event<int>
                         {
                             StartBeat = Beat(0),
                             EndBeat = Beat(1),
@@ -263,7 +263,7 @@ public class PhigrosV3JudgeLineBuilderTests
                 {
                     MoveYEvents =
                     [
-                        new IrEvents.Event<double>
+                        new Event<double>
                         {
                             StartBeat = Beat(0),
                             EndBeat = Beat(1),
@@ -273,7 +273,7 @@ public class PhigrosV3JudgeLineBuilderTests
                     ],
                     AlphaEvents =
                     [
-                        new IrEvents.Event<int>
+                        new Event<int>
                         {
                             StartBeat = Beat(1),
                             EndBeat = Beat(2),
@@ -335,7 +335,7 @@ public class PhigrosV3JudgeLineBuilderTests
                 {
                     AlphaEvents =
                     [
-                        new IrEvents.Event<int>
+                        new Event<int>
                         {
                             StartBeat = Beat(2),
                             EndBeat = Beat(3),
@@ -378,7 +378,7 @@ public class PhigrosV3JudgeLineBuilderTests
                 {
                     AlphaEvents =
                     [
-                        new IrEvents.Event<int>
+                        new Event<int>
                         {
                             StartBeat = Beat(0),
                             EndBeat = Beat(1),
@@ -436,7 +436,7 @@ public class PhigrosV3JudgeLineBuilderTests
                 {
                     AlphaEvents =
                     [
-                        new IrEvents.Event<int>
+                        new Event<int>
                         {
                             StartBeat = Beat(0),
                             EndBeat = Beat(1),
@@ -460,7 +460,7 @@ public class PhigrosV3JudgeLineBuilderTests
         var chartEndTime = converted.JudgeLineList[1].JudgeLineDisappearEvents.Single().EndTime;
         chartEndTime.Should().Be(161f);
         converted.JudgeLineList[0].NotesAbove.Should().ContainSingle(note =>
-            note.Type == KaedePhi.Core.Formats.Phigros.v3.Model.NoteType.Hold
+            note.Type == Core.Formats.Phigros.v3.Model.NoteType.Hold
             && note.Time == 32
             && note.HoldTime == 128f
         );
@@ -705,7 +705,7 @@ public class PhigrosV3JudgeLineBuilderTests
                 {
                     RotateEvents =
                     [
-                        new IrEvents.Event<double>
+                        new Event<double>
                         {
                             StartBeat = Beat(0),
                             EndBeat = Beat(1),
@@ -1121,7 +1121,7 @@ public class PhigrosV3JudgeLineBuilderTests
                 {
                     RotateEvents =
                     [
-                        new IrEvents.Event<double>
+                        new Event<double>
                         {
                             StartBeat = Beat(0),
                             EndBeat = Beat(1),
@@ -1202,7 +1202,7 @@ public class PhigrosV3JudgeLineBuilderTests
             SpeedMultiplier = speedMultiplier,
         };
 
-    private static IrEvents.Event<float> SpeedEvent(
+    private static Event<float> SpeedEvent(
         double startBeat,
         double endBeat,
         float startValue,
@@ -1216,7 +1216,7 @@ public class PhigrosV3JudgeLineBuilderTests
             EndValue = endValue,
         };
 
-    private static IrEvents.Event<double> DoubleEvent(
+    private static Event<double> DoubleEvent(
         double startBeat,
         double endBeat,
         double startValue,
@@ -1230,7 +1230,7 @@ public class PhigrosV3JudgeLineBuilderTests
             EndValue = endValue,
         };
 
-    private static IrEvents.Event<int> IntEvent(
+    private static Event<int> IntEvent(
         double startBeat,
         double endBeat,
         int startValue,

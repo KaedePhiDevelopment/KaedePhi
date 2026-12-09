@@ -66,10 +66,10 @@ public abstract class LoggableBase : ILoggable
     /// <param name="src">源 Meta 对象</param>
     protected void WarnIfUnsupportedMeta(
         string formatName,
-        KaedePhi.Core.Intermediate.Model.Meta src
+        Core.Intermediate.Model.Meta src
     )
     {
-        var defaults = new KaedePhi.Core.Intermediate.Model.Meta();
+        var defaults = new Core.Intermediate.Model.Meta();
         if (src.Background != defaults.Background)
             LogWarning($"{formatName} 不支持 Meta.Background（值='{src.Background}'）");
         if (src.Author != defaults.Author)
