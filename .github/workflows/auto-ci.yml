@@ -31,7 +31,7 @@ jobs:
 
       # 所有测试项目都引用了 Microsoft.Testing.Extensions.CodeCoverage，--coverage 才能生效
       - name: Run tests
-        run: dotnet test --solution KaedePhi.sln --configuration Release --no-build --coverage --coverage-output-format cobertura --results-directory TestResults
+        run: dotnet test --solution KaedePhi.sln --configuration Release --no-build --coverage --coverage-output-format coverage --results-directory TestResults
 
       - name: Upload coverage
         uses: actions/upload-artifact@v7.0.1
